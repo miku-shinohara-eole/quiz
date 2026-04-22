@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>頻出用語集クイズ 2025.03</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f8f8f6;
+    --surface: #ffffff;
+    --border: #e8e8e4;
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --text-muted: #aaa;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --correct: #059669;
+    --correct-light: #ecfdf5;
+    --wrong: #dc2626;
+    --wrong-light: #fef2f2;
+    --neutral: #f1f1ef;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.04);
+    --radius: 12px;
+    --font: 'Noto Sans JP', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  /* ── Header ── */
+  .app-header {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .app-title {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .score-pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--neutral);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 4px 12px;
+    color: var(--text-secondary);
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .progress-track {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  /* ── Card ── */
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  /* ── Question ── */
+  .question-area {
+    padding: 28px 28px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .q-category {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-light);
+    border-radius: 4px;
+    padding: 3px 8px;
+    display: inline-block;
+    margin-bottom: 14px;
+  }
+  .q-prompt {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    font-weight: 400;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.75;
+    color: var(--text-primary);
+  }
+
+  /* ── Choices ── */
+  .choices-area {
+    padding: 20px 28px 24px;
+    display: grid;
+    gap: 10px;
+  }
+  .choice-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    transition: border-color .15s, background .15s, transform .1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateY(-1px);
+  }
+  .choice-btn:active:not(:disabled) { transform: scale(.99); }
+  .choice-btn:disabled { cursor: default; }
+
+  .choice-letter {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--neutral);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: background .15s, color .15s;
+  }
+
+  .choice-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-light);
+  }
+  .choice-btn.correct .choice-letter {
+    background: var(--correct);
+    color: #fff;
+  }
+  .choice-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-light);
+  }
+  .choice-btn.wrong .choice-letter {
+    background: var(--wrong);
+    color: #fff;
+  }
+
+  /* ── Feedback ── */
+  .feedback-area {
+    margin: 0 28px 24px;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.65;
+    display: none;
+    animation: slideIn .2s ease;
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform: translateY(6px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .feedback-area.correct { display:block; background: var(--correct-light); color: var(--correct); border: 1px solid #a7f3d0; }
+  .feedback-area.wrong   { display:block; background: var(--wrong-light);   color: var(--wrong);   border: 1px solid #fecaca; }
+  .feedback-title { font-weight: 700; margin-bottom: 4px; }
+  .feedback-body  { color: var(--text-secondary); font-weight: 400; }
+
+  /* ── Next button ── */
+  .next-btn {
+    display: none;
+    margin: 0 28px 28px;
+    width: calc(100% - 56px);
+    padding: 14px;
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: .02em;
+    transition: opacity .15s, transform .1s;
+  }
+  .next-btn:hover { opacity: .85; }
+  .next-btn:active { transform: scale(.99); }
+  .next-btn.visible { display: block; animation: slideIn .2s ease; }
+
+  /* ── Result screen ── */
+  #result-screen {
+    display: none;
+    width: 100%;
+    max-width: 680px;
+    margin-top: 12px;
+  }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 40px 32px 36px;
+    text-align: center;
+  }
+  .result-emoji { font-size: 48px; margin-bottom: 16px; }
+  .result-label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .result-score {
+    font-family: var(--mono);
+    font-size: 52px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .result-denom { font-family: var(--mono); font-size: 20px; color: var(--text-muted); margin-bottom: 24px; }
+  .result-msg { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 32px; }
+  .restart-btn {
+    padding: 14px 32px;
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: .02em;
+    transition: opacity .15s;
+  }
+  .restart-btn:hover { opacity:.82; }
+
+  /* ── Breakdown ── */
+  .breakdown {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    justify-content: center;
+  }
+  .bk-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    min-width: 90px;
+  }
+  .bk-num { font-family: var(--mono); font-size: 26px; font-weight: 500; }
+  .bk-lbl { font-size: 11px; color: var(--text-muted); }
+  .bk-item.correct-item { background: var(--correct-light); border-color: #a7f3d0; }
+  .bk-item.correct-item .bk-num { color: var(--correct); }
+  .bk-item.wrong-item   { background: var(--wrong-light);   border-color: #fecaca; }
+  .bk-item.wrong-item   .bk-num { color: var(--wrong); }
+
+  /* start screen */
+  #start-screen {
+    width: 100%;
+    max-width: 680px;
+    margin-top: 12px;
+  }
+  .start-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 40px 32px 36px;
+    text-align: center;
+  }
+  .start-icon { font-size: 44px; margin-bottom: 18px; }
+  .start-title { font-size: 22px; font-weight: 700; margin-bottom: 10px; letter-spacing: -.01em; }
+  .start-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 28px; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 32px; }
+  .tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--neutral);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .start-btn {
+    padding: 14px 40px;
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: .02em;
+    transition: opacity .15s;
+  }
+  .start-btn:hover { opacity: .82; }
+
+  @media (max-width: 480px) {
+    .question-area { padding: 22px 20px 18px; }
+    .choices-area { padding: 16px 20px 20px; }
+    .feedback-area { margin: 0 20px 18px; }
+    .next-btn { margin: 0 20px 22px; width: calc(100% - 40px); }
+    .q-text { font-size: 15px; }
+    .choice-btn { font-size: 13px; padding: 12px 14px; }
+    .result-score { font-size: 42px; }
+    .bk-item { padding: 12px 14px; min-width: 80px; }
+    .bk-num { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <span class="app-title">頻出用語クイズ 2025.03</span>
+  <span class="score-pill" id="header-score">0 / 81</span>
+</div>
+
+<div class="progress-wrap" id="progress-wrap" style="display:none;">
+  <div class="progress-label">
+    <span id="prog-current">問 1</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+</div>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="start-card">
+    <div class="start-icon">📚</div>
+    <div class="start-title">頻出用語集クイズ</div>
+    <div class="start-sub">求人・マーケティング・ビジネス用語を<br>4択クイズ形式で学習できます。全 81 問。</div>
+    <div class="tag-row">
+      <span class="tag">🔍 検索エンジン関連</span>
+      <span class="tag">💼 ビジネス用語</span>
+      <span class="tag">⚙️ その他</span>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">クイズを開始する →</button>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="card" id="quiz-card" style="display:none;">
+  <div class="question-area">
+    <span class="q-category" id="q-category">検索エンジン関連</span>
+    <div class="q-prompt">次の説明に当てはまる用語はどれですか？</div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+  <div class="choices-area" id="choices-area"></div>
+  <div class="feedback-area" id="feedback-area">
+    <div class="feedback-title" id="feedback-title"></div>
+    <div class="feedback-body" id="feedback-body"></div>
+  </div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">次の問題へ →</button>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-card">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <div class="result-label">最終スコア</div>
+    <div class="result-score" id="result-score">0</div>
+    <div class="result-denom">/ 81 問</div>
+    <div class="breakdown">
+      <div class="bk-item correct-item"><span class="bk-num" id="bk-correct">0</span><span class="bk-lbl">正解</span></div>
+      <div class="bk-item wrong-item">  <span class="bk-num" id="bk-wrong">0</span>  <span class="bk-lbl">不正解</span></div>
+      <div class="bk-item"><span class="bk-num" id="bk-pct">0%</span><span class="bk-lbl">正解率</span></div>
+    </div>
+    <div class="result-msg" id="result-msg"></div>
+    <button class="restart-btn" onclick="restartQuiz()">もう一度挑戦する</button>
+  </div>
+</div>
+
+<script>
+const TERMS = [
+  // ── 検索エンジン関連 ──
+  { term:"Imp", meaning:"インプレッション数（広告やページがユーザーの画面に表示された回数）", category:"検索エンジン関連" },
+  { term:"CPA", meaning:"1コンバージョン獲得にかかる費用（広告費 ÷ コンバージョン数）", category:"検索エンジン関連" },
+  { term:"CPC", meaning:"クリック単価（広告費 ÷ クリック数）", category:"検索エンジン関連" },
+  { term:"CTR", meaning:"クリック率（クリック数 ÷ 表示回数 × 100）", category:"検索エンジン関連" },
+  { term:"CVR", meaning:"コンバージョン率（応募数 ÷ クリック数 × 100）", category:"検索エンジン関連" },
+  { term:"AS",  meaning:"応募開始数", category:"検索エンジン関連" },
+  { term:"ASR", meaning:"応募開始率（応募開始数 ÷ クリック数 × 100）", category:"検索エンジン関連" },
+  { term:"CPM", meaning:"1000回広告表示にかかる費用（インプレッション単価）", category:"検索エンジン関連" },
+  { term:"GA",  meaning:"Google Analytics（グーグルアナリティクス）", category:"検索エンジン関連" },
+  { term:"CSV", meaning:"データをカンマ区切りで保存するファイル形式。Excelで開けるが、書式情報（フォント・色・罫線など）は含まれない", category:"検索エンジン関連" },
+  { term:"RPM", meaning:"株式会社ゼクウが運営するATS（ジョブオレと連携済み）", category:"検索エンジン関連" },
+  { term:"AP",  meaning:"アルバイト・パート", category:"検索エンジン関連" },
+  { term:"CP",  meaning:"キャンペーン（特定ルールに基づいた求人群）", category:"検索エンジン関連" },
+  { term:"クローリング", meaning:"検索エンジンやシステムがWeb上の情報を自動で取得し、データベースに登録すること。これを行うプログラムをクローラーと呼ぶ。", category:"検索エンジン関連" },
+  { term:"オーガニック", meaning:"無料枠", category:"検索エンジン関連" },
+  { term:"採用エージェント", meaning:"人材紹介会社", category:"検索エンジン関連" },
+  { term:"スポンサー求人", meaning:"有料で掲載中の求人", category:"検索エンジン関連" },
+  { term:"非スポンサー求人", meaning:"現在掲載されていない求人（以前は掲載されていた）", category:"検索エンジン関連" },
+  { term:"検索クエリ", meaning:"ユーザーが検索エンジンに入力するキーワードやフレーズ", category:"検索エンジン関連" },
+  { term:"applyURL", meaning:"スタンバイにおいて、企業の応募ページに直接遷移する機能（通常は求人サイトを経由）", category:"検索エンジン関連" },
+  { term:"feed", meaning:"データ、またはfeed運用を省略してフィードと呼ぶこともある（多義なので注意）", category:"検索エンジン関連" },
+  { term:"クエリ", meaning:"検索エンジンにおける検索キーワード。あるいはデータベースに対する命令文", category:"検索エンジン関連" },
+  { term:"求人媒体", meaning:"企業と求職者をつなぐ媒体。検索エンジンや求人メディアの総称として呼ばれることもあり、括りとしてかなり大きい", category:"検索エンジン関連" },
+  { term:"求人検索エンジン", meaning:"求人業界のGoogle的存在（例：Indeed、スタンバイ、求人ボックス）", category:"検索エンジン関連" },
+  { term:"求人メディア", meaning:"様々な企業の求人情報を掲載するサイト（例：マイナビ、バイトル）", category:"検索エンジン関連" },
+  { term:"アグリゲーションサイト", meaning:"Web上に散在するさまざまな情報を特定のテーマに基づいて収集整理し、1つのプラットフォーム上で提供するWebサイト（クローリングしているサイト）。求人業界ではIndeedやスタンバイがこれに該当。", category:"検索エンジン関連" },
+
+  // ── ビジネス用語 ──
+  { term:"KGI", meaning:"企業の定量的な最終目標（売上高・成約数・利益率など）", category:"ビジネス用語" },
+  { term:"KPI", meaning:"目標達成までのプロセスを数値化し、達成度を測る指標", category:"ビジネス用語" },
+  { term:"NDA", meaning:"秘密保持契約（Non-Disclosure Agreement）", category:"ビジネス用語" },
+  { term:"ROAS", meaning:"費用対効果", category:"ビジネス用語" },
+  { term:"ROI", meaning:"費用対利益", category:"ビジネス用語" },
+  { term:"SEO", meaning:"検索エンジン最適化（Search Engine Optimization）。Googleなどの検索結果で上位に表示されるように、Webページを最適化する施策のこと", category:"ビジネス用語" },
+  { term:"アウトライン", meaning:"大枠、概要、あらすじ", category:"ビジネス用語" },
+  { term:"アロケーション", meaning:"予算の配分", category:"ビジネス用語" },
+  { term:"オーディエンス", meaning:"広告やコンテンツのターゲットとなる視聴者・ユーザー層", category:"ビジネス用語" },
+  { term:"キャップ", meaning:"上限", category:"ビジネス用語" },
+  { term:"クロージング", meaning:"営業プロセスの最終段階で、顧客との契約を結ぶこと。クロージング力とは、交渉を成功させ、契約締結に導く能力を指す。", category:"ビジネス用語" },
+  { term:"グロス", meaning:"総額（最終的に顧客が支払う金額）", category:"ビジネス用語" },
+  { term:"ネット", meaning:"純額（総額から手数料を引いた金額）", category:"ビジネス用語" },
+  { term:"サマリー", meaning:"概要", category:"ビジネス用語" },
+  { term:"シーズナリティ", meaning:"季節変動", category:"ビジネス用語" },
+  { term:"ジャストアイデア", meaning:"思い付きのアイデア", category:"ビジネス用語" },
+  { term:"シュリンク", meaning:"縮小", category:"ビジネス用語" },
+  { term:"スクリーニング", meaning:"絞り込み・選別", category:"ビジネス用語" },
+  { term:"スクレイピング", meaning:"Webサイトから特定のデータを自動で抽出すること", category:"ビジネス用語" },
+  { term:"セグメント", meaning:"区分", category:"ビジネス用語" },
+  { term:"ダイナミック広告", meaning:"ユーザーに最適化された広告を自動生成・配信する仕組み", category:"ビジネス用語" },
+  { term:"ディレクトリ", meaning:"フォルダとほぼ同義", category:"ビジネス用語" },
+  { term:"ドアノック商材", meaning:"最初に顧客に紹介する商品（フック商材）", category:"ビジネス用語" },
+  { term:"トラフィック", meaning:"Webサイトや広告が受けるアクセス数やデータ通信量。マーケティングでは訪問者数やセッション数を指すことが多い。", category:"ビジネス用語" },
+  { term:"バイネーム", meaning:"名指し（個人名の指定）", category:"ビジネス用語" },
+  { term:"ファジー", meaning:"曖昧", category:"ビジネス用語" },
+  { term:"リード", meaning:"見込み顧客", category:"ビジネス用語" },
+  { term:"リプレイス", meaning:"既存のものを新しいものに置き換えること", category:"ビジネス用語" },
+  { term:"レコメンド機能", meaning:"ユーザーの行動データを基に、最適なコンテンツを提案する機能", category:"ビジネス用語" },
+  { term:"営業利益", meaning:"本業で得た利益（売上高 − 営業費用）", category:"ビジネス用語" },
+  { term:"経常利益", meaning:"通常の事業活動で得た利益（営業利益 + 財務収支）", category:"ビジネス用語" },
+  { term:"効果測定", meaning:"投資と成果を比較し、施策の効果を評価すること", category:"ビジネス用語" },
+  { term:"棚卸し", meaning:"企業が保有する在庫や資産の数量や状態を確認すること", category:"ビジネス用語" },
+  { term:"歩留まり", meaning:"応募から採用に至るまでのフロー", category:"ビジネス用語" },
+  { term:"母集団形成", meaning:"求職者の関心を引き、応募に繋げるために、広告やブランディングを通じて多くの求職者を集めること", category:"ビジネス用語" },
+  { term:"有効求人倍率", meaning:"有効求人数 ÷ 有効求職者数（1以上なら求人が多く、応募者不足の状態）", category:"ビジネス用語" },
+  { term:"傾斜配分", meaning:"リソースを均等ではなく、実績や現状などに応じた配分をすること", category:"ビジネス用語" },
+  { term:"与件", meaning:"問題解決の前提となる条件", category:"ビジネス用語" },
+  { term:"反響営業", meaning:"広告やWebサイトを通じて発生した問い合わせ・資料請求などの反応（反響）に対して行う営業活動", category:"ビジネス用語" },
+  { term:"インサイドセールス", meaning:"見込み顧客（リード）に対して、非対面で行う内勤営業", category:"ビジネス用語" },
+  { term:"サジェスト", meaning:"自動補完機能（「イオレ」で検索した場合、「イオレ株価」がサジェストとして候補に来る）", category:"ビジネス用語" },
+  { term:"お支払いサイト", meaning:"商取引において、取引代金の締め日から実際の支払日までの期間", category:"ビジネス用語" },
+  { term:"バッチ", meaning:"データの一括修正・更新を行う機能", category:"ビジネス用語" },
+  { term:"先祖返り", meaning:"データ更新時に、誤って古い状態に戻ること", category:"ビジネス用語" },
+  { term:"パーソナライズ", meaning:"一人ひとりに合わせて最適な情報やサービスを提供すること", category:"ビジネス用語" },
+  { term:"リーセンシー", meaning:"ユーザーがある商品やサービス、情報に最後に接触した時点からの経過時間を示す指標", category:"ビジネス用語" },
+
+  // ── その他 ──
+  { term:"エビデンス", meaning:"証拠。申し込み内容を証拠として残すためのメールを「エビデンスメール」と呼ぶことがある", category:"その他" },
+  { term:"XML", meaning:"求人検索エンジンへ求人データを送る際のデータ送信方法の一つ", category:"その他" },
+  { term:"API", meaning:"システム間でデータをやり取りする仕組みの一つ。Indeedplus連携時にXML送信からAPI送信に変更。", category:"その他" },
+  { term:"カラム", meaning:"列（データベースやExcelの列のこと）", category:"その他" },
+  { term:"クエリの接続", meaning:"Excelのデータ接続機能の一つ。外部データや別のシートの情報を統合し、元データを更新すると自動で反映される仕組み", category:"その他" },
+  { term:"リファナン", meaning:"ID（リファレンスナンバー）", category:"その他" },
+  { term:"ナレッジ", meaning:"知見。また、エアコースにある項目のこと", category:"その他" },
+  { term:"CTA", meaning:"ウェブサイトや広告において、「今すぐ登録」「詳細を確認」「購入する」といったユーザーのアクションを促すボタンやリンク", category:"その他" },
+  { term:"Criteo", meaning:"Criteo（クリテオ）ユーザーの興味関心・行動履歴を基にパーソナライズ広告を配信できるのが特徴のサービス", category:"その他" },
+];
+
+const LETTERS = ['A','B','C','D'];
+const TOTAL = TERMS.length;
+
+let shuffled = [];
+let currentIdx = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function getChoices(correctItem) {
+  const pool = TERMS.filter(t => t.term !== correctItem.term);
+  const distractors = shuffle(pool).slice(0,3).map(t => t.term);
+  const all = shuffle([correctItem.term, ...distractors]);
+  return all;
+}
+
+function startQuiz() {
+  shuffled = shuffle(TERMS);
+  currentIdx = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-card').style.display = 'block';
+  document.getElementById('progress-wrap').style.display = 'flex';
+  updateHeaderScore();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const item = shuffled[currentIdx];
+  const choices = getChoices(item);
+
+  // category badge
+  const catColors = {
+    '検索エンジン関連': '#2563eb',
+    'ビジネス用語': '#7c3aed',
+    'その他': '#059669'
+  };
+  const catBg = { '検索エンジン関連':'#eff4ff','ビジネス用語':'#f5f3ff','その他':'#ecfdf5' };
+  const catEl = document.getElementById('q-category');
+  catEl.textContent = item.category;
+  catEl.style.color = catColors[item.category] || '#2563eb';
+  catEl.style.background = catBg[item.category] || '#eff4ff';
+
+  document.getElementById('q-text').textContent = item.meaning;
+
+  // choices
+  const area = document.getElementById('choices-area');
+  area.innerHTML = '';
+  choices.forEach((ch, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-letter">${LETTERS[i]}</span><span>${ch}</span>`;
+    btn.onclick = () => handleAnswer(btn, ch, item, choices);
+    area.appendChild(btn);
+  });
+
+  // feedback reset
+  const fb = document.getElementById('feedback-area');
+  fb.className = 'feedback-area';
+  fb.style.display = 'none';
+
+  // next btn
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn';
+  nb.textContent = currentIdx === TOTAL-1 ? '結果を見る →' : '次の問題へ →';
+
+  updateProgress();
+}
+
+function handleAnswer(clickedBtn, chosen, item, choices) {
+  if (answered) return;
+  answered = true;
+
+  const isCorrect = chosen === item.term;
+  if (isCorrect) score++;
+
+  // style buttons
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach(b => {
+    b.disabled = true;
+    const label = b.querySelector('span:last-child').textContent;
+    if (label === item.term) b.classList.add('correct');
+    else if (b === clickedBtn && !isCorrect) b.classList.add('wrong');
+  });
+
+  // feedback
+  const fb = document.getElementById('feedback-area');
+  const ft = document.getElementById('feedback-title');
+  const fbd = document.getElementById('feedback-body');
+  if (isCorrect) {
+    fb.className = 'feedback-area correct';
+    ft.textContent = '✓ 正解！';
+    fbd.textContent = `「${item.term}」— ${item.meaning}`;
+  } else {
+    fb.className = 'feedback-area wrong';
+    ft.textContent = `✗ 不正解。正解は「${item.term}」`;
+    fbd.textContent = item.meaning;
+  }
+
+  updateHeaderScore();
+  document.getElementById('next-btn').classList.add('visible');
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= TOTAL) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function updateProgress() {
+  const pct = Math.round((currentIdx / TOTAL) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('prog-current').textContent = `問 ${currentIdx + 1}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+function updateHeaderScore() {
+  document.getElementById('header-score').textContent = `${score} / ${TOTAL}`;
+}
+
+function showResult() {
+  document.getElementById('quiz-card').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'none';
+  const pct = Math.round((score / TOTAL) * 100);
+  document.getElementById('result-score').textContent = score;
+  document.getElementById('bk-correct').textContent = score;
+  document.getElementById('bk-wrong').textContent = TOTAL - score;
+  document.getElementById('bk-pct').textContent = pct + '%';
+
+  let emoji, msg;
+  if (pct === 100) { emoji='🏆'; msg='パーフェクト！全問正解です。素晴らしい実力です。'; }
+  else if (pct >= 80) { emoji='🎉'; msg='優秀です！ほとんどの用語をマスターしています。'; }
+  else if (pct >= 60) { emoji='📈'; msg='良い結果です！あと少しで上級者です。'; }
+  else if (pct >= 40) { emoji='📖'; msg='もう少し学習が必要です。苦手な用語を復習しましょう。'; }
+  else { emoji='💪'; msg='引き続き学習を続けましょう！繰り返すことで必ず身につきます。'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('header-score').textContent = `${score} / ${TOTAL}`;
+}
+
+function restartQuiz() {
+  document.getElementById('result-screen').style.display = 'none';
+  startQuiz();
+}
+</script>
+</body>
+</html>
